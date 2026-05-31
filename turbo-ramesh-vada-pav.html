@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Turbo – Ramesh Vada Pav</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E8570A;--orange-light:#FDF0E8;--orange-mid:#F5A872;
+  --green:#1A7A4A;--green-light:#E8F5EE;
+  --dark:#1C1410;--text:#3D2B1F;--muted:#8C7B72;--border:#EDE0D8;--bg:#FBF7F4;
+}
+html,body{min-height:100%;background:var(--bg);font-family:'Noto Sans',sans-serif;color:var(--dark)}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:#fff;position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
+
+/* NAV */
+.top-nav{display:flex;background:var(--dark);position:sticky;top:0;z-index:20}
+.nav-btn{flex:1;padding:13px 8px;font-family:'Baloo 2',sans-serif;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .2s;color:#B09080;background:transparent;letter-spacing:.3px}
+.nav-btn.active{background:var(--orange);color:#fff}
+
+/* STALL HEADER */
+.stall-header{background:var(--dark);padding:20px 16px 18px;color:#fff}
+.stall-name{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.stall-sub{font-size:12px;color:#B09080;margin-top:2px}
+.stall-status{display:inline-flex;align-items:center;gap:5px;margin-top:10px;background:var(--green);color:#fff;font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px}
+.stall-status.closed{background:#555}
+.dot{width:6px;height:6px;border-radius:50%;background:#7EFCB4;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* MENU */
+.menu-section{padding:16px}
+.section-title{font-family:'Baloo 2',sans-serif;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;margin-top:4px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;background:#fff;transition:border-color .2s}
+.menu-item:hover{border-color:var(--orange-mid)}
+.item-emoji{font-size:26px;width:44px;height:44px;background:var(--orange-light);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.item-info{flex:1}
+.item-name{font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:700}
+.item-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.item-price{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700;color:var(--orange);margin-top:3px}
+.qty-control{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qty-btn{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--orange);background:transparent;color:var(--orange);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.qty-btn:hover{background:var(--orange);color:#fff}
+.qty-num{font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:700;min-width:20px;text-align:center}
+
+/* CART BAR */
+.cart-bar{position:sticky;bottom:0;background:var(--orange);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:opacity .2s;z-index:10}
+.cart-bar.hidden{display:none}
+.cart-info{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700}
+.cart-total{font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,20,16,.65);z-index:50;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-width:430px;animation:slideUp .25s ease;max-height:90vh;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;margin-bottom:2px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.close-btn{float:right;background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;margin-top:-4px}
+.order-items-box{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.order-row{display:flex;justify-content:space-between;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.order-row:last-child{border-bottom:none;font-weight:600;background:var(--orange-light);font-family:'Baloo 2',sans-serif;font-size:14px;color:var(--orange)}
+.field-label{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.pay-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.pay-opt{padding:11px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s;background:#fff;color:var(--text)}
+.pay-opt.selected{border-color:var(--orange);background:var(--orange-light);color:var(--orange)}
+.text-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;font-size:14px;font-family:'Noto Sans',sans-serif;color:var(--dark);margin-bottom:12px;outline:none;transition:border-color .2s}
+.text-input:focus{border-color:var(--orange)}
+.place-btn{width:100%;background:var(--orange);color:#fff;border:none;border-radius:12px;padding:14px;font-family:'Baloo 2',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:background .15s}
+.place-btn:hover{background:#C44D08}
+
+/* SUCCESS */
+.success-screen{display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;min-height:400px}
+.success-screen.show{display:flex}
+.success-icon{font-size:60px;margin-bottom:16px;animation:pop .4s cubic-bezier(.17,.67,.44,1.4)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;color:var(--green);margin-bottom:6px}
+.success-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.token-badge{background:var(--dark);color:#fff;font-family:'Baloo 2',sans-serif;font-size:32px;font-weight:800;padding:12px 32px;border-radius:14px;letter-spacing:3px;margin-bottom:8px}
+.pay-note{font-size:13px;color:var(--text);background:var(--orange-light);padding:10px 16px;border-radius:10px;margin-bottom:20px;font-weight:500}
+.back-btn{background:var(--orange-light);color:var(--orange);border:none;border-radius:10px;padding:12px 28px;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+
+/* OWNER */
+.owner-header{background:var(--dark);padding:16px;display:flex;align-items:center;justify-content:space-between}
+.owner-title{font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.stat-box{background:#fff;padding:14px 8px;text-align:center}
+.stat-val{font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;color:var(--orange)}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.orders-list{padding:12px}
+.order-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.order-card.is-new{border-color:var(--orange);animation:flashIn .6s ease}
+@keyframes flashIn{0%{background:var(--orange-light)}100%{background:#fff}}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.order-num{font-family:'Baloo 2',sans-serif;font-size:16px;font-weight:800}
+.order-time{font-size:11px;color:var(--muted);margin-top:2px}
+.status-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;flex-shrink:0}
+.s-received{background:#FDF0E8;color:#C44D08}
+.s-preparing{background:#FFF8E1;color:#B8860B}
+.s-ready{background:var(--green-light);color:var(--green)}
+.order-items-text{font-size:13px;color:var(--text);margin-bottom:10px;line-height:1.7}
+.order-footer{display:flex;justify-content:space-between;align-items:center}
+.order-amt{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700}
+.pay-tag{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:500}
+.pay-upi{background:#E8F0FE;color:#1A56DB}
+.pay-cash{background:var(--green-light);color:var(--green)}
+.action-btns{display:flex;gap:6px;margin-top:10px}
+.action-btn{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'Baloo 2',sans-serif;transition:all .15s;letter-spacing:.2px}
+.btn-prepare{background:var(--orange-light);color:var(--orange)}
+.btn-prepare:hover{background:var(--orange);color:#fff}
+.btn-ready{background:var(--green-light);color:var(--green)}
+.btn-ready:hover{background:var(--green);color:#fff}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{background:#1EB955}
+.btn-done{background:#F1EFE8;color:#bbb;cursor:default}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{width:42px;height:24px;background:#555;border-radius:12px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s}
+.toggle.on::after{left:20px}
+.toggle-lbl{font-size:12px;color:#B09080;font-weight:500}
+
+/* OWNER TABS */
+.owner-tabs{display:flex;border-bottom:1px solid var(--border)}
+.owner-tab{flex:1;padding:11px;font-size:13px;font-weight:600;border:none;background:transparent;cursor:pointer;color:var(--muted);font-family:'Baloo 2',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.owner-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* SHARE PANEL */
+.share-panel{padding:16px}
+.share-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.share-card-title{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.share-card-title span{font-size:20px}
+.qr-wrap{display:flex;justify-content:center;padding:12px 0 8px}
+#qrcode canvas,#qrcode img{border-radius:8px}
+.qr-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:4px}
+.link-box{display:flex;gap:8px;align-items:center}
+.link-input{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:9px 10px;font-size:12px;font-family:'Noto Sans',sans-serif;color:var(--text);background:var(--orange-light);outline:none}
+.copy-btn{background:var(--dark);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Baloo 2',sans-serif;white-space:nowrap;transition:background .15s}
+.copy-btn:hover{background:var(--orange)}
+.wa-share-btn{width:100%;background:#25D366;color:#fff;border:none;border-radius:10px;padding:12px;font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.wa-share-btn:hover{background:#1EB955}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.settings-row:last-child{border-bottom:none}
+.settings-val{font-size:13px;color:var(--orange);font-weight:500}
+.edit-input{border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:'Noto Sans',sans-serif;color:var(--dark);width:160px;outline:none}
+.edit-input:focus{border-color:var(--orange)}
+.save-btn{background:var(--orange);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Baloo 2',sans-serif}
+.notice{background:var(--green-light);color:var(--green);padding:10px 14px;border-radius:8px;font-size:12px;font-weight:500;margin-bottom:12px;display:none}
+.notice.show{display:block}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <button class="nav-btn active" onclick="switchView('customer')">🧆 Order</button>
+  <button class="nav-btn" onclick="switchView('owner')">🏪 Owner</button>
+</div>
+
+<!-- ===== CUSTOMER SCREEN ===== -->
+<div id="customer-screen">
+  <div id="menu-view">
+    <div class="stall-header">
+      <div class="stall-name" id="display-stall-name">Ramesh Vada Pav</div>
+      <div class="stall-sub" id="display-stall-loc">Near ST Stand, Satara · Est. 1998</div>
+      <div class="stall-status" id="stall-status-badge"><span class="dot"></span> Open · Ready in ~5 min</div>
+    </div>
+
+    <div class="menu-section">
+      <div class="section-title">Snacks</div>
+      <div class="menu-item">
+        <div class="item-emoji">🧆</div>
+        <div class="item-info"><div class="item-name">Vada Pav</div><div class="item-desc">Crispy batata vada, green chutney, dry garlic</div><div class="item-price">₹15</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(0,-1)">−</button><span class="qty-num" id="q0">0</span><button class="qty-btn" onclick="updateQty(0,1)">+</button></div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji">🌶️</div>
+        <div class="item-info"><div class="item-name">Spicy Vada Pav</div><div class="item-desc">Extra mirchi, schezwan chutney</div><div class="item-price">₹18</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(1,-1)">−</button><span class="qty-num" id="q1">0</span><button class="qty-btn" onclick="updateQty(1,1)">+</button></div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji">🧅</div>
+        <div class="item-info"><div class="item-name">Kanda Bhaji</div><div class="item-desc">Crispy onion fritters, hot & fresh</div><div class="item-price">₹20</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(2,-1)">−</button><span class="qty-num" id="q2">0</span><button class="qty-btn" onclick="updateQty(2,1)">+</button></div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji">🥜</div>
+        <div class="item-info"><div class="item-name">Shev Bhaji</div><div class="item-desc">Spiced shev with onion & lemon</div><div class="item-price">₹12</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(3,-1)">−</button><span class="qty-num" id="q3">0</span><button class="qty-btn" onclick="updateQty(3,1)">+</button></div>
+      </div>
+      <div class="section-title" style="margin-top:16px">Drinks</div>
+      <div class="menu-item">
+        <div class="item-emoji">☕</div>
+        <div class="item-info"><div class="item-name">Cutting Chai</div><div class="item-desc">Strong masala chai, half glass</div><div class="item-price">₹10</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(4,-1)">−</button><span class="qty-num" id="q4">0</span><button class="qty-btn" onclick="updateQty(4,1)">+</button></div>
+      </div>
+      <div class="menu-item">
+        <div class="item-emoji">🥛</div>
+        <div class="item-info"><div class="item-name">Taak (Buttermilk)</div><div class="item-desc">Salted, cumin, fresh</div><div class="item-price">₹15</div></div>
+        <div class="qty-control"><button class="qty-btn" onclick="updateQty(5,-1)">−</button><span class="qty-num" id="q5">0</span><button class="qty-btn" onclick="updateQty(5,1)">+</button></div>
+      </div>
+    </div>
+    <div style="height:80px"></div>
+
+    <div class="cart-bar hidden" id="cart-bar" onclick="openModal()">
+      <div class="cart-info" id="cart-info">0 items</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="cart-total" id="cart-total">₹0</div>
+        <span style="font-size:20px">→</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Order Placed!</div>
+    <div class="success-sub">Show this token number at the stall</div>
+    <div class="token-badge" id="token-display">#001</div>
+    <div class="pay-note" id="success-pay-note"></div>
+    <div class="success-sub" style="margin-bottom:24px">Your order is being prepared.<br>You'll be called when ready.</div>
+    <button class="back-btn" onclick="resetOrder()">+ Order More</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">×</button>
+    <div class="modal-title">Confirm Order</div>
+    <div class="modal-sub">Ramesh Vada Pav · Pickup only</div>
+    <div class="order-items-box" id="modal-items"></div>
+    <div class="field-label">Payment method</div>
+    <div class="pay-options">
+      <div class="pay-opt selected" id="pay-upi" onclick="selectPay('upi')">📱 UPI</div>
+      <div class="pay-opt" id="pay-cash" onclick="selectPay('cash')">💵 Cash on Pickup</div>
+    </div>
+    <div class="field-label">Your name</div>
+    <input class="text-input" id="customer-name" placeholder="e.g. Rahul, Priya..." maxlength="24">
+    <div class="field-label">Phone (optional – for updates)</div>
+    <input class="text-input" id="customer-phone" placeholder="+91 98..." maxlength="15" type="tel">
+    <button class="place-btn" onclick="placeOrder()">Place Order →</button>
+  </div>
+</div>
+
+<!-- ===== OWNER SCREEN ===== -->
+<div id="owner-screen" style="display:none">
+  <div class="owner-header">
+    <div>
+      <div class="owner-title" id="owner-stall-name">Ramesh Vada Pav</div>
+      <div style="font-size:11px;color:#B09080;margin-top:2px">Owner Dashboard</div>
+    </div>
+    <div class="toggle-wrap">
+      <div class="toggle on" id="stall-toggle" onclick="toggleStall()"></div>
+      <span class="toggle-lbl" id="stall-lbl">Open</span>
+    </div>
+  </div>
+
+  <div class="owner-stats">
+    <div class="stat-box"><div class="stat-val" id="stat-today">0</div><div class="stat-lbl">Orders today</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-pending">0</div><div class="stat-lbl">Pending</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-revenue">₹0</div><div class="stat-lbl">Revenue</div></div>
+  </div>
+
+  <div class="owner-tabs">
+    <button class="owner-tab active" onclick="ownerTab('orders',this)">📋 Orders</button>
+    <button class="owner-tab" onclick="ownerTab('share',this)">📲 Share & QR</button>
+    <button class="owner-tab" onclick="ownerTab('settings',this)">⚙️ Settings</button>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="tab-orders">
+    <div class="orders-list" id="orders-list">
+      <div class="empty-state" id="empty-msg">
+        <div style="font-size:44px;margin-bottom:10px">📋</div>
+        <div style="font-weight:600;margin-bottom:4px">No orders yet</div>
+        <div style="font-size:13px">Share your menu link or QR code to get orders</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE TAB -->
+  <div id="tab-share" style="display:none">
+    <div class="share-panel">
+      <div class="notice" id="copy-notice">✅ Link copied to clipboard!</div>
+
+      <div class="share-card">
+        <div class="share-card-title"><span>📱</span> QR Code for customers</div>
+        <div class="qr-hint">Customers scan this to open your menu</div>
+        <div class="qr-wrap"><div id="qrcode"></div></div>
+        <div class="qr-hint" style="margin-top:8px;font-size:11px">Print this and stick it at your stall</div>
+      </div>
+
+      <div class="share-card">
+        <div class="share-card-title"><span>🔗</span> Menu link</div>
+        <div class="link-box">
+          <input class="link-input" id="share-link-input" readonly value="">
+          <button class="copy-btn" onclick="copyLink()">Copy</button>
+        </div>
+        <button class="wa-share-btn" onclick="shareOnWhatsApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Share on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="tab-settings" style="display:none">
+    <div class="share-panel">
+      <div class="share-card">
+        <div class="share-card-title"><span>🏪</span> Stall info</div>
+        <div class="settings-row">
+          <span>Stall name</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input class="edit-input" id="edit-name" value="Ramesh Vada Pav">
+            <button class="save-btn" onclick="saveSetting('name')">Save</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span>Location</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input class="edit-input" id="edit-loc" value="Near ST Stand, Satara">
+            <button class="save-btn" onclick="saveSetting('loc')">Save</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span>WhatsApp number</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input class="edit-input" id="edit-wa" placeholder="+91 98..." type="tel">
+            <button class="save-btn" onclick="saveSetting('wa')">Save</button>
+          </div>
+        </div>
+      </div>
+      <div class="share-card">
+        <div class="share-card-title"><span>🗑️</span> Data</div>
+        <div class="settings-row">
+          <span style="font-size:13px;color:var(--muted)">Clear all orders (start fresh)</span>
+          <button onclick="clearOrders()" style="background:#FCEBEB;color:#A32D2D;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Baloo 2',sans-serif">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end app -->
+
+<script>
+const MENU=[
+  {name:'Vada Pav',price:15},
+  {name:'Spicy Vada Pav',price:18},
+  {name:'Kanda Bhaji',price:20},
+  {name:'Shev Bhaji',price:12},
+  {name:'Cutting Chai',price:10},
+  {name:'Taak (Buttermilk)',price:15}
+];
+
+// ---- STATE (localStorage) ----
+function loadState(){
+  try{
+    return {
+      orders: JSON.parse(localStorage.getItem('turbo_orders')||'[]'),
+      token: parseInt(localStorage.getItem('turbo_token')||'0'),
+      stallOpen: localStorage.getItem('turbo_open')!=='false',
+      name: localStorage.getItem('turbo_stall_name')||'Ramesh Vada Pav',
+      loc: localStorage.getItem('turbo_stall_loc')||'Near ST Stand, Satara',
+      wa: localStorage.getItem('turbo_wa')||''
+    };
+  }catch(e){return{orders:[],token:0,stallOpen:true,name:'Ramesh Vada Pav',loc:'Near ST Stand, Satara',wa:''};}
+}
+function saveOrders(){localStorage.setItem('turbo_orders',JSON.stringify(ST.orders));localStorage.setItem('turbo_token',ST.token);}
+
+let ST = loadState();
+let qty=[0,0,0,0,0,0];
+let payMode='upi';
+let qrGenerated=false;
+
+// ---- INIT ----
+window.addEventListener('load',()=>{
+  applySettings();
+  updateOwnerStats();
+  renderOwnerOrders();
+  document.getElementById('share-link-input').value = window.location.href;
+});
+
+function applySettings(){
+  document.getElementById('display-stall-name').textContent=ST.name;
+  document.getElementById('owner-stall-name').textContent=ST.name;
+  document.getElementById('display-stall-loc').textContent=ST.loc+' · Est. 1998';
+  document.getElementById('edit-name').value=ST.name;
+  document.getElementById('edit-loc').value=ST.loc;
+  document.getElementById('edit-wa').value=ST.wa;
+  const badge=document.getElementById('stall-status-badge');
+  const tog=document.getElementById('stall-toggle');
+  const lbl=document.getElementById('stall-lbl');
+  if(ST.stallOpen){
+    badge.className='stall-status';
+    badge.innerHTML='<span class="dot"></span> Open · Ready in ~5 min';
+    tog.classList.add('on');lbl.textContent='Open';
+  } else {
+    badge.className='stall-status closed';
+    badge.innerHTML='Closed · Not taking orders';
+    tog.classList.remove('on');lbl.textContent='Closed';
+  }
+}
+
+// ---- MENU & CART ----
+function updateQty(i,d){
+  qty[i]=Math.max(0,qty[i]+d);
+  document.getElementById('q'+i).textContent=qty[i];
+  renderCart();
+}
+function renderCart(){
+  let total=0,count=0;
+  qty.forEach((q,i)=>{total+=q*MENU[i].price;count+=q;});
+  const bar=document.getElementById('cart-bar');
+  if(count===0){bar.classList.add('hidden');return;}
+  bar.classList.remove('hidden');
+  document.getElementById('cart-info').textContent=count+' item'+(count>1?'s':'');
+  document.getElementById('cart-total').textContent='₹'+total;
+}
+function openModal(){
+  let html='',total=0;
+  qty.forEach((q,i)=>{if(q>0){const s=q*MENU[i].price;html+=`<div class="order-row"><span>${q}× ${MENU[i].name}</span><span>₹${s}</span></div>`;total+=s;}});
+  html+=`<div class="order-row"><span>Total</span><span>₹${total}</span></div>`;
+  document.getElementById('modal-items').innerHTML=html;
+  document.getElementById('order-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('order-modal').classList.remove('open');}
+function selectPay(m){
+  payMode=m;
+  document.getElementById('pay-upi').classList.toggle('selected',m==='upi');
+  document.getElementById('pay-cash').classList.toggle('selected',m==='cash');
+}
+
+// ---- PLACE ORDER ----
+function placeOrder(){
+  const name=(document.getElementById('customer-name').value.trim()||'Customer');
+  const phone=document.getElementById('customer-phone').value.trim();
+  let items=[],total=0;
+  qty.forEach((q,i)=>{if(q>0){items.push({name:MENU[i].name,qty:q,price:MENU[i].price});total+=q*MENU[i].price;}});
+  if(items.length===0)return;
+  ST.token++;
+  const token='#'+String(ST.token).padStart(3,'0');
+  const now=new Date();
+  const order={token,name,phone,items,total,pay:payMode,status:'received',
+    time:now.getHours()+':'+String(now.getMinutes()).padStart(2,'0'),
+    ts:now.getTime()};
+  ST.orders.unshift(order);
+  saveOrders();
+  closeModal();
+  document.getElementById('menu-view').style.display='none';
+  const ss=document.getElementById('success-screen');
+  ss.classList.add('show');
+  document.getElementById('token-display').textContent=token;
+  document.getElementById('success-pay-note').textContent=
+    payMode==='upi'?'💳 Pay ₹'+total+' via UPI at the stall':'💵 Pay ₹'+total+' cash when you collect';
+  // WhatsApp notification to owner
+  notifyOwner(order);
+  updateOwnerStats();
+  renderOwnerOrders();
+}
+
+function notifyOwner(order){
+  if(!ST.wa) return;
+  const items=order.items.map(i=>i.qty+'x '+i.name).join(', ');
+  const msg=`🧆 *New Turbo Order ${order.token}*\n👤 ${order.name}${order.phone?' ('+order.phone+')':''}\n📦 ${items}\n💰 ₹${order.total} · ${order.pay==='upi'?'UPI':'Cash on Pickup'}\n⏰ ${order.time}`;
+  const waNum=ST.wa.replace(/\D/g,'');
+  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+function resetOrder(){
+  qty=[0,0,0,0,0,0];
+  qty.forEach((_,i)=>document.getElementById('q'+i).textContent='0');
+  document.getElementById('customer-name').value='';
+  document.getElementById('customer-phone').value='';
+  document.getElementById('menu-view').style.display='block';
+  document.getElementById('success-screen').classList.remove('show');
+  renderCart();
+}
+
+// ---- OWNER ----
+function switchView(v){
+  document.getElementById('customer-screen').style.display=v==='customer'?'block':'none';
+  document.getElementById('owner-screen').style.display=v==='owner'?'block':'none';
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&v==='customer')||(i===1&&v==='owner')));
+  if(v==='owner'){updateOwnerStats();renderOwnerOrders();}
+}
+
+function ownerTab(tab, btn){
+  ['orders','share','settings'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.owner-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(tab==='share'&&!qrGenerated){generateQR();}
+}
+
+function generateQR(){
+  const el=document.getElementById('qrcode');
+  el.innerHTML='';
+  try{
+    new QRCode(el,{text:window.location.href,width:160,height:160,colorDark:'#1C1410',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.H});
+    qrGenerated=true;
+  }catch(e){el.innerHTML='<p style="font-size:12px;color:var(--muted)">QR: open file in browser</p>';}
+}
+
+function advanceOrder(idx){
+  const s=ST.orders[idx].status;
+  if(s==='received') ST.orders[idx].status='preparing';
+  else if(s==='preparing') ST.orders[idx].status='ready';
+  saveOrders();
+  updateOwnerStats();
+  renderOwnerOrders();
+}
+
+function notifyCustomerReady(idx){
+  const o=ST.orders[idx];
+  if(!o.phone) return alert('No phone number for this customer.');
+  const msg=`✅ *Your order ${o.token} is READY!*\n🧆 Collect at ${ST.name}\nShow token: *${o.token}*`;
+  const ph=o.phone.replace(/\D/g,'');
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+function renderOwnerOrders(){
+  const list=document.getElementById('orders-list');
+  const empty=document.getElementById('empty-msg');
+  if(!ST.orders.length){empty.style.display='block';list.innerHTML='';list.appendChild(empty);return;}
+  list.innerHTML='';
+  ST.orders.forEach((o,idx)=>{
+    const statusMap={received:'s-received',preparing:'s-preparing',ready:'s-ready'};
+    const statusLbl={received:'Received',preparing:'Preparing…',ready:'Ready ✓'};
+    const itemsText=o.items.map(i=>i.qty+'× '+i.name).join(', ');
+    const payTag=o.pay==='upi'?'<span class="pay-tag pay-upi">UPI</span>':'<span class="pay-tag pay-cash">Cash</span>';
+    let actionBtns='';
+    if(o.status==='received') actionBtns=`<button class="action-btn btn-prepare" onclick="advanceOrder(${idx})">Start Preparing</button>`;
+    else if(o.status==='preparing') actionBtns=`<button class="action-btn btn-ready" onclick="advanceOrder(${idx})">Mark Ready ✓</button>`;
+    else actionBtns=`<button class="action-btn btn-done" disabled>Handed Over</button>`;
+    if(o.phone&&o.status==='ready') actionBtns+=`<button class="action-btn btn-wa" onclick="notifyCustomerReady(${idx})">📲 Notify</button>`;
+    const card=document.createElement('div');
+    card.className='order-card'+(idx===0&&o.status==='received'?' is-new':'');
+    card.innerHTML=`
+      <div class="order-top">
+        <div>
+          <div class="order-num">${o.token} · ${o.name}</div>
+          <div class="order-time">${o.time}${o.phone?' · '+o.phone:''}</div>
+        </div>
+        <span class="status-badge ${statusMap[o.status]}">${statusLbl[o.status]}</span>
+      </div>
+      <div class="order-items-text">${itemsText}</div>
+      <div class="order-footer"><div class="order-amt">₹${o.total} ${payTag}</div></div>
+      <div class="action-btns">${actionBtns}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function updateOwnerStats(){
+  const todayOrders=ST.orders.length;
+  const pending=ST.orders.filter(o=>o.status!=='ready').length;
+  const rev=ST.orders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('stat-today').textContent=todayOrders;
+  document.getElementById('stat-pending').textContent=pending;
+  document.getElementById('stat-revenue').textContent='₹'+rev;
+}
+
+function toggleStall(){
+  ST.stallOpen=!ST.stallOpen;
+  localStorage.setItem('turbo_open',ST.stallOpen);
+  applySettings();
+}
+
+function saveSetting(key){
+  if(key==='name'){ST.name=document.getElementById('edit-name').value.trim()||ST.name;localStorage.setItem('turbo_stall_name',ST.name);}
+  if(key==='loc'){ST.loc=document.getElementById('edit-loc').value.trim()||ST.loc;localStorage.setItem('turbo_stall_loc',ST.loc);}
+  if(key==='wa'){ST.wa=document.getElementById('edit-wa').value.trim();localStorage.setItem('turbo_wa',ST.wa);}
+  applySettings();
+  qrGenerated=false;
+}
+
+function copyLink(){
+  const val=document.getElementById('share-link-input').value;
+  navigator.clipboard.writeText(val).then(()=>{
+    const n=document.getElementById('copy-notice');
+    n.classList.add('show');
+    setTimeout(()=>n.classList.remove('show'),2500);
+  });
+}
+
+function shareOnWhatsApp(){
+  const name=ST.name;
+  const link=window.location.href;
+  const msg=`🧆 *Pre-order from ${name}* on Turbo!\n\nOrder before you arrive — no waiting, no queue.\n\n👉 ${link}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+function clearOrders(){
+  if(!confirm('Clear all orders? This cannot be undone.')) return;
+  ST.orders=[];ST.token=0;saveOrders();
+  updateOwnerStats();renderOwnerOrders();
+}
+</script>
+</body>
+</html>
